@@ -1,0 +1,86 @@
+# Bone Tumour ML Project Configuration
+project:
+  name: "Bone Tumour Classification"
+  version: "1.0.0"
+  seed: 42
+
+data:
+  data_root: "data/BTXRD"
+  images_dir: "images"
+  metadata_file: "dataset.csv"
+  label_column: "label"
+  image_id_column: "image_id"
+  valid_extensions: [".jpg", ".jpeg", ".png", ".bmp"]
+  min_image_size: 64  # pixels
+
+preprocessing:
+  target_size: 224
+  clahe_clip_limit: 2.0
+  clahe_tile_size: 8
+  normalize: true
+  grayscale: true
+
+features:
+  hog:
+    enabled: true
+    orientations: 9
+    pixels_per_cell: [8, 8]
+    cells_per_block: [2, 2]
+  glcm:
+    enabled: true
+    distances: [1, 2, 3]
+    angles: [0, 0.785, 1.571, 2.356]
+  lbp:
+    enabled: true
+    radius: 3
+    n_points: 24
+  intensity_stats:
+    enabled: true
+  fft_bands:
+    enabled: true
+    n_bands: 5
+  gabor:
+    enabled: true
+    frequencies: [0.1, 0.2, 0.4]
+    thetas: [0, 45, 90, 135]
+
+feature_selection:
+  method: "rf_gini"
+  n_features: 50
+
+training:
+  test_size: 0.2
+  cv_folds: 5
+  imbalance_method: "smote_tomek"
+
+models:
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    solver: "lbfgs"
+    multi_class: "multinomial"
+  random_forest:
+    n_estimators: 200
+    max_features: "sqrt"
+    n_jobs: -1
+  xgboost:
+    n_estimators: 300
+    learning_rate: 0.05
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+  svm:
+    C: 10.0
+    kernel: "rbf"
+    gamma: "scale"
+    probability: true
+
+evaluation:
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+
+app:
+  hospital_name: "OrthoRad Research Project"
+  model_path: "models/ensemble_model.joblib"
+  max_upload_mb: 20
+  disclaimer: "FOR RESEARCH/EDUCATION ONLY — NOT A MEDICAL DEVICE"

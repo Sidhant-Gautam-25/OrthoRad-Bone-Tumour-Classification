@@ -1,0 +1,53 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# macOS and editor files
+.DS_Store
+.vscode/
+.agents/
+
+# Dataset - do not redistribute
+data/BTXRD/
+data/
+
+# Generated outputs and caches
+outputs/
+*.backup
+emoji_cleanup_backup/
+emoji_cleanup_backup_round2/
+
+# Private submission materials
+FINAL_SUBMISSION/
+docs/private/
+*.docx
+*.pdf
+
+# Model files - excluded by default
+*.joblib
+*.pkl
+
+# Allow only the primary OrthoRad ensemble and its label encoder
+!models/
+models/*
+!models/ensemble_model.joblib
+!models/label_encoder.joblib
+
+# Logs and databases
+*.log
+outputs/patients.db
+
+# Private research paper and submission-generation scripts
+build_es_paper.py
+build_final_documents.py
+build_final_figures.py
+build_viva_guide.py
+generate_es_paper_data.py
+verify_paper_results.py
+build_excel_workbook.py
+
+# Older experimental demo results
+bone_model/demo_results.json
+notebooks/Bone_Tumor_Detection_Colab_and_IDE.ipynb
