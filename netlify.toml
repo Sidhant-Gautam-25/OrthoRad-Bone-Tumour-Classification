@@ -1,0 +1,5 @@
+# OrthoRad is a Python/Streamlit project. Netlify hosts only the static
+# project page in site/; the Streamlit dashboard runs locally (see README).
+[build]
+  command = "echo 'Static project page: no build step required'"
+  publish = "site"

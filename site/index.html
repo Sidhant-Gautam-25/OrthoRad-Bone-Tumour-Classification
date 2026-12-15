@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrthoRad: Bone Tumour Classification from X-rays</title>
+  <meta name="description" content="OrthoRad is a research prototype that classifies bone X-ray images as benign, malignant or normal using handcrafted image features and a soft-voting ensemble.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="warning-strip" role="note">
+    Research and educational prototype. Not a medical device. Do not use for diagnosis or treatment decisions.
+  </div>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Research project · BTXRD dataset · 3,746 radiographs</p>
+        <h1>OrthoRad</h1>
+        <p class="lede">Classifying bone X-rays as <em>benign</em>, <em>malignant</em> or <em>normal</em> with handcrafted texture features and a soft-voting ensemble of classical models.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/Sidhant-Gautam-25/OrthoRad-Bone-Tumour-Classification">View the code on GitHub</a>
+          <a class="btn" href="#run">Run the dashboard</a>
+        </div>
+      </div>
+      <figure class="film" aria-hidden="true">
+        <svg viewBox="0 0 200 260" class="bone">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="45%" r="60%">
+              <stop offset="0" stop-color="#e9efe9" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#e9efe9" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path d="M78 20c-14 0-22 14-16 26 4 8 12 10 14 18v130c-2 8-10 10-14 18-6 12 2 26 16 26 8 0 14-6 22-6s14 6 22 6c14 0 22-14 16-26-4-8-12-10-14-18V64c2-8 10-10 14-18 6-12-2-26-16-26-8 0-14 6-22 6s-14-6-22-6z" fill="url(#glow)" stroke="#e9efe9" stroke-opacity=".5"/>
+          <circle cx="104" cy="150" r="17" fill="none" stroke="#ff6b4a" stroke-width="1.5" stroke-dasharray="3 3"/>
+        </svg>
+        <figcaption>ROI · CLAHE 2.0 · 224×224</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap section">
+      <h2><span class="num">01</span> Pipeline</h2>
+      <ol class="pipeline">
+        <li><strong>Preprocess</strong><span>Grayscale, resize to 224×224, normalise, CLAHE contrast enhancement (clip 2.0, 8×8 tiles).</span></li>
+        <li><strong>Extract</strong><span>HOG, GLCM, LBP, Gabor, FFT frequency bands and intensity statistics: 26,357 features per image.</span></li>
+        <li><strong>Select</strong><span>Standard scaling, then Random Forest Gini importance keeps the top 50 features.</span></li>
+        <li><strong>Rebalance</strong><span>SMOTETomek resampling to counter the 9.1% malignant minority.</span></li>
+        <li><strong>Classify</strong><span>Equal-weight soft voting across SVM, Random Forest and XGBoost; Logistic Regression as a baseline.</span></li>
+      </ol>
+    </section>
+
+    <section class="wrap section">
+      <h2><span class="num">02</span> Dataset</h2>
+      <div class="dataset">
+        <div class="stack" role="img" aria-label="Class distribution: Normal 50.2 percent, Benign 40.7 percent, Malignant 9.1 percent">
+          <div class="seg normal" style="flex:1879"></div>
+          <div class="seg benign" style="flex:1525"></div>
+          <div class="seg malignant" style="flex:342"></div>
+        </div>
+        <dl class="legend">
+          <div><dt><i class="dot normal"></i>Normal</dt><dd>1,879 <small>50.2%</small></dd></div>
+          <div><dt><i class="dot benign"></i>Benign</dt><dd>1,525 <small>40.7%</small></dd></div>
+          <div><dt><i class="dot malignant"></i>Malignant</dt><dd>342 <small>9.1%</small></dd></div>
+        </dl>
+        <p class="note">Images come from three centres. Split: 2,621 train, 375 validation, 750 test, stratified by class. No patient identifiers were available, so patient-level separation between splits can't be verified. The dataset is not redistributed in this repository.</p>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2><span class="num">03</span> Results on the 750-image held-out test set</h2>
+
+      <div class="kpis">
+        <div class="kpi"><span class="label">Ensemble accuracy</span><span class="value">68.7%</span></div>
+        <div class="kpi"><span class="label">Macro F1</span><span class="value">57.3%</span></div>
+        <div class="kpi"><span class="label">Balanced accuracy</span><span class="value">55.6%</span></div>
+        <div class="kpi alert"><span class="label">Malignant recall</span><span class="value">21.7%</span><span class="sub">15 of 69 malignant cases found</span></div>
+      </div>
+
+      <h3>Individual models, standard three-class prediction</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Accuracy</th><th>Macro F1</th><th>Balanced acc.</th><th>Malignant recall</th><th>ROC-AUC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Logistic Regression</td><td>51.6%</td><td>47.1%</td><td>52.6%</td><td>55.1%</td><td>0.727</td></tr>
+            <tr><td>Random Forest</td><td>65.2%</td><td>56.7%</td><td>55.7%</td><td>31.9%</td><td>0.783</td></tr>
+            <tr class="best"><td>XGBoost</td><td>66.9%</td><td>57.6%</td><td>56.3%</td><td>29.0%</td><td>n/r</td></tr>
+            <tr><td>SVM</td><td>62.7%</td><td>52.2%</td><td>51.4%</td><td>21.7%</td><td>n/r</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Malignant-threshold experiment</h3>
+      <p>Thresholds were chosen on the validation set, then held fixed for the test set. A case is labelled malignant when its malignant probability reaches the threshold.</p>
+      <div class="bars" role="img" aria-label="Malignant recall at selected thresholds: Random Forest 50.7 percent, XGBoost 39.1 percent, SVM 31.9 percent, Logistic Regression 27.5 percent">
+        <div class="bar"><span class="name">Random Forest <small>@0.30</small></span><span class="track"><span class="fill" style="width:50.7%"></span></span><span class="val">50.7%</span></div>
+        <div class="bar"><span class="name">XGBoost <small>@0.30</small></span><span class="track"><span class="fill" style="width:39.1%"></span></span><span class="val">39.1%</span></div>
+        <div class="bar"><span class="name">SVM <small>@0.10</small></span><span class="track"><span class="fill" style="width:31.9%"></span></span><span class="val">31.9%</span></div>
+        <div class="bar"><span class="name">Logistic Reg. <small>@0.55</small></span><span class="track"><span class="fill" style="width:27.5%"></span></span><span class="val">27.5%</span></div>
+      </div>
+      <p class="note">Malignant recall at each model's selected threshold. Even the best configuration (Random Forest) found 35 of 69 malignant cases, missed 34 and flagged 64 non-malignant cases. The 95% bootstrap confidence intervals overlap, so no model is a clear winner.</p>
+    </section>
+
+    <section class="wrap section">
+      <h2><span class="num">04</span> Limitations</h2>
+      <ul class="limits">
+        <li><strong>Low malignant sensitivity.</strong> The best tested configuration still misses about half of malignant cases.</li>
+        <li><strong>Centre shift.</strong> Random Forest accuracy ranged from 69.9% at Centre 1 to 49.1% at Centre 3. In leave-one-centre-out testing, malignant recall dropped to 12.2% when Centre 1 was held out.</li>
+        <li><strong>Class imbalance.</strong> Malignant images are only 9.1% of the data.</li>
+        <li><strong>No external or clinical validation.</strong> No prospective study, calibration for clinical use or regulatory evaluation has been done.</li>
+      </ul>
+    </section>
+
+    <section class="wrap section" id="run">
+      <h2><span class="num">05</span> Run it locally</h2>
+      <p>The interactive Streamlit dashboard handles patient records, X-ray prediction, history, analytics and report export. It needs a Python environment, so it runs on your machine rather than on this page.</p>
+<pre><code>git clone https://github.com/Sidhant-Gautam-25/OrthoRad-Bone-Tumour-Classification.git
+cd OrthoRad-Bone-Tumour-Classification
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# Launch the dashboard at http://localhost:8501
+streamlit run app/app.py --server.address 127.0.0.1
+
+# Optional: retrain (requires the BTXRD dataset in data/BTXRD)
+python train.py --data-root data/BTXRD</code></pre>
+      <p class="note">The saved ensemble was built with Python 3.9.6, scikit-learn 1.6.1 and XGBoost 2.1.4. Use compatible versions to load it reliably.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>For research and educational purposes only.</strong> OrthoRad has not been clinically validated. Its predictions must not be used to diagnose, rule out or guide treatment of bone tumours.</p>
+    </div>
+  </footer>
+</body>
+</html>
